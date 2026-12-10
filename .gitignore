@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+h5/dist/
+server/dist/
+
+# Environment variables (only .env.example is committed)
+.env
+.env.*
+!.env.example
+h5/.env
+h5/.env.*
+!h5/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Local RAG data & screenshots
+chroma-data/
+.screenshots/
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+npm-debug.log*

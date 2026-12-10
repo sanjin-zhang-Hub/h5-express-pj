@@ -1,0 +1,51 @@
+:root {
+  --bg-page: #131210;
+  --bg-surface: #1d1b18;
+  --bg-elevated: #272420;
+  --bg-user-bubble: #b8372e;
+  --text-primary: #f2ece1;
+  --text-secondary: #a89f91;
+  --text-muted: #787066;
+  --accent-primary: #d1493f;
+  --accent-ok: #4ea86a;
+  --accent-warn: #d89b3c;
+  --border-subtle: rgba(242, 236, 225, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --space-xs: 6px;
+  --space-sm: 10px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --font-serif: Georgia, 'Songti SC', 'SimSun', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --touch-min: 44px;
+  --content-max: 720px;
+
+  --el-color-primary: #d1493f;
+  --el-bg-color: #1d1b18;
+  --el-text-color-primary: #f2ece1;
+  --el-border-color: rgba(242, 236, 225, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}

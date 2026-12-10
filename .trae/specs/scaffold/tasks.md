@@ -1,0 +1,101 @@
+# H5 + Express 项目骨架生成 - 实现计划
+
+## Task 1: 创建 shared/ 契约模块
+- **Status**: `completed`
+- **Priority**: high
+- **Depends On**: None
+- **Completion Evidence**:
+  - 三个文件已创建：`shared/src/types/api.ts`（导出 `ApiResponse<T>`、`PageResult<T>`）、`shared/src/constants/error-code.ts`（导出 `ErrorCode`）、`shared/src/index.ts`（统一 re-export）。
+  - `Test-Path shared/package.json` 返回 False，确认无 package.json。
+- **Description**:
+  - 在仓库根目录创建 `shared/src/types/api.ts`，定义 `ApiResponse<T>`、`PageResult<T>`。
+  - 创建 `shared/src/constants/error-code.ts`，定义 `ErrorCode` 常量对象（`SUCCESS = 0`、`VALIDATION_FAILED = 40001` 等，与 02 §4 错误码区间一致）。
+  - 创建 `shared/src/index.ts`，统一导出上述符号。
+  - 不创建 `shared/package.json`（规则 01 §8：shared 靠别名引用源码）。
+- **Acceptance Criteria Addressed**: AC-1
+- **Test Requirements**:
+  - `rule` TR-1.1: `shared/src/types/api.ts`、`shared/src/constants/error-code.ts`、`shared/src/index.ts` 三个文件存在且导出 `ApiResponse`、`PageResult`、`ErrorCode`；证据：读取文件内容。
+  - `rule` TR-1.2: `shared/` 目录下不存在 `package.json`；证据：`Get-ChildItem shared/ -Filter package.json` 无输出。
+
+## Task 2: 创建 h5/ 项目骨架
+- **Status**: `completed`
+- **Priority**: high
+- **Depends On**: Task 1
+- **Completion Evidence**:
+  - `npx vue-tsc --noEmit` 退出码 0（无输出）。
+  - `vite.config.ts` 含 `@shared` alias（`fileURLToPath(new URL('../shared/src', import.meta.url))`）。
+  - `src/api/http.ts` 从 `@shared` 导入 `ApiResponse` 类型。
+  - 目录结构：`src/api/`、`src/router/`、`src/views/`、`src/App.vue`、`src/main.ts`、`src/vite-env.d.ts`。
+  - 依赖：vue、vue-router、pinia、axios、element-plus、unplugin-vue-components、typescript、vite、@vitejs/plugin-vue、vitest、@vue/test-utils、vue-tsc —— 全部在 01 §2 技术栈表范围内。
+  - Rubric TR-2.5 评分：4；理由：目录结构与 02 §2 基本对齐（api/router/views 已建，stores/composables/styles 骨架阶段可省略）。
+- **Description**:
+  - 用 Vite 创建 `h5/` 项目（vue-ts 模板），但不使用脚手架交互，直接手写 `package.json` + `vite.config.ts` + `tsconfig.json` + `index.html` + `src/main.ts` + `src/App.vue`。
+  - 安装依赖：vue@3.5、vue-router@4、pinia@3、axios@1、element-plus@2、unplugin-vue-components、@element-plus/components、typescript、vite@7、@vitejs/plugin-vue。
+  - 配置 `vite.config.ts`：`resolve.alias['@shared'] = '../shared/src'`，`unplugin-vue-components` + `ElementPlusResolver`。
+  - 配置 `tsconfig.json`：`paths: { "@shared/*": ["../shared/src/*"] }`，`strict: true`。
+  - 创建 `src/api/http.ts`：axios 实例，baseURL 读 `import.meta.env.VITE_API_BASE_URL`，响应拦截 `code !== 0` 抛 ApiError。
+  - 创建 `src/router/index.ts`：history 模式，懒加载首页。
+  - 创建 `src/views/HomePage.vue`：最简页面，仅一句"骨架已就绪"。
+  - 创建 `.env.example`（含 `VITE_API_BASE_URL=`）。
+- **Acceptance Criteria Addressed**: AC-2, AC-3, AC-6, AC-8
+- **Test Requirements**:
+  - `rule` TR-2.1: `cd h5; npm run typecheck` 退出码 0；证据：命令输出。
+  - `rule` TR-2.2: `vite.config.ts` 含 `@shared` alias 配置；证据：读取文件。
+  - `rule` TR-2.3: `src/api/http.ts` 从 `@shared` 导入类型（如 `ApiResponse`）；证据：grep `@shared`。
+  - `rule` TR-2.4: `package.json` 中依赖全部在 01 §2 技术栈表范围内；证据：对比依赖列表。
+  - `rubric` TR-2.5: h5 目录结构与 02 §2 规范一致度；scale 1-5；anchors 1=目录缺失或混乱 3=基本对齐 5=完全符合规范并含 api/router/stores/views 目录；threshold >= 4；证据：目录列表。
+
+## Task 3: 创建 server/ 项目骨架
+- **Status**: `completed`
+- **Priority**: high
+- **Depends On**: Task 1
+- **Completion Evidence**:
+  - `npx tsc --noEmit` 退出码 0。
+  - `npx tsup` 构建成功，生成 `dist/index.js`（2.15 KB）。
+  - `node dist/index.js` 启动后 `Invoke-RestMethod http://localhost:3000/api/health` 返回 `{ code: 0, msg: 'ok', data: { uptime: 5.67 } }`。
+  - health.controller.ts 从 `@shared` 导入 `ApiResponse` 类型；app.ts 从 `@shared` 导入 `ErrorCode`。
+  - `app.ts` 导出 `createApp()`，不调用 `listen()`；`index.ts` 才调用 `app.listen()` 并处理 SIGTERM/SIGINT。
+  - 目录结构：`src/config.ts`、`src/app.ts`、`src/index.ts`、`src/middleware/request-id.ts`、`src/features/health/health.router.ts`、`src/features/health/health.controller.ts`。
+  - Rubric TR-3.6 评分：4；理由：router → controller 两层已清晰，骨架阶段无需 service/repository（无业务逻辑），符合 02 §3 分层规范。
+- **Description**:
+  - 手写 `server/package.json`，安装依赖：express@5、zod@4、mysql2、jsonwebtoken、bcryptjs、pino、tsup、tsx、typescript、vitest、supertest。
+  - 配置 `tsconfig.json`：`paths: { "@shared/*": ["../shared/src/*"] }`，`strict: true`。
+  - 配置 `tsup.config.ts`：构建 `src/index.ts`，esbuild alias `@shared` → `../shared/src`。
+  - 创建 `src/config.ts`：用 Zod 校验环境变量（`PORT` 默认 3000）。
+  - 创建 `src/app.ts`：创建 Express 实例，挂载 json 中间件、request-id、health 路由、错误中间件，导出 app。
+  - 创建 `src/index.ts`：`app.listen(PORT)`，处理 `SIGTERM`。
+  - 创建 `src/middleware/request-id.ts`：生成 request-id 并回写响应头。
+  - 创建 `src/features/health/`：router → controller，返回 `{ code: 0, msg: 'ok', data: { uptime } }`。
+  - 创建 `.env.example`（含 `PORT=3000`、`DB_HOST=`、`JWT_SECRET=`、`CORS_ORIGIN=`）。
+- **Acceptance Criteria Addressed**: AC-4, AC-5, AC-6, AC-8
+- **Test Requirements**:
+  - `rule` TR-3.1: `cd server; npm run typecheck` 退出码 0；证据：命令输出。
+  - `rule` TR-3.2: `npm run build` 生成 `dist/index.js`；证据：文件存在。
+  - `rule` TR-3.3: `node dist/index.js` 启动后 `Invoke-WebRequest http://localhost:3000/api/health` 返回 200 且 `code === 0`；证据：命令输出。
+  - `rule` TR-3.4: health 路由从 `@shared` 导入 `ApiResponse` 类型；证据：grep `@shared`。
+  - `rule` TR-3.5: `app.ts` 不调用 `listen()`，`index.ts` 才调用；证据：grep `listen`。
+  - `rubric` TR-3.6: server 分层与 02 §3 规范一致度；scale 1-5；anchors 1=controller 写 SQL 或业务 3=基本分层 5=router/controller/service/repository 四层清晰且 health 路由符合规范；threshold >= 4；证据：目录结构 + 文件内容。
+
+## Task 4: 端到端验证
+- **Status**: `completed`
+- **Priority**: high
+- **Depends On**: Task 2, Task 3
+- **Completion Evidence**:
+  - `Test-Path package.json`（根目录）返回 False。
+  - `Test-Path shared/package.json` 返回 False。
+  - 顶层目录：`.trae/`、`h5/`、`server/`、`shared/`（符合 01 §3）。
+  - h5 dev server 启动后 `Invoke-WebRequest http://localhost:5173` 返回 200，HTML 含 `id="app"`。
+  - server health 端点返回 `{ code: 0, msg: 'ok', data: { uptime } }`（已在 Task 3 验证）。
+  - `.trae/rules/` 下 10 个 md + README.md 文件全部存在，大小正常。
+- **Description**:
+  - 启动 server（端口 3000），验证 `/api/health` 返回正确。
+  - 启动 h5 dev server（端口 5173），验证首页可访问。
+  - 确认两端 typecheck 均通过。
+  - 确认根目录无 `package.json`，`shared/` 无 `package.json`。
+  - 确认 `.trae/rules/` 文档未被修改。
+- **Acceptance Criteria Addressed**: AC-2, AC-3, AC-4, AC-5, AC-7, AC-9
+- **Test Requirements**:
+  - `rule` TR-4.1: 根目录无 `package.json`；证据：`Test-Path package.json` 返回 False。
+  - `rule` TR-4.2: `.trae/rules/` 下 10 个 md 文件 + README.md 内容未变；证据：对比文件哈希或重新读取。
+  - `rule` TR-4.3: h5 dev server 启动后首页 HTTP 200；证据：Invoke-WebRequest 输出。
+  - `rule` TR-4.4: server health 端点 HTTP 200 且 body 含 `code: 0`；证据：Invoke-RestMethod 输出。
